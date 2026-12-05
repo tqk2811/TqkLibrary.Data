@@ -101,8 +101,19 @@ namespace TqkLibrary.Data.Json
         {
             try
             {
-                File.WriteAllText(_savePath, JsonConvert.SerializeObject(Data, Formatting.Indented, _jsonSerializerSettings));
-                OnSaved?.Invoke(Data);
+                T data;
+                lock (_lock)//serialize timer and user calls
+                {
+                    data = Data;
+                    //write a temp file then swap it in, so a crash mid-write never leaves a truncated json
+                    string tempPath = _savePath + ".tmp";
+                    File.WriteAllText(tempPath, JsonConvert.SerializeObject(data, Formatting.Indented, _jsonSerializerSettings));
+                    if (File.Exists(_savePath))
+                        File.Replace(tempPath, _savePath, null);
+                    else
+                        File.Move(tempPath, _savePath);
+                }
+                OnSaved?.Invoke(data);
             }
             catch (Exception ex)
             {

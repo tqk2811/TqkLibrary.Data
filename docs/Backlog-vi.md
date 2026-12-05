@@ -2,13 +2,6 @@
 
 Việc còn treo / nên làm. Mục `[Cao]` xếp đầu. Xử lý xong thì xoá mục trong cùng commit với bản sửa.
 
-### [Vừa] `SaveJsonData.ForceSave()` không đồng bộ và ghi file không nguyên tử
-
-- **Vấn đề**: `ForceSave()` chạy trên thread timer và có thể chạy song song với lời gọi `ForceSave()` từ người dùng; không lấy `_lock` (chỉ `Load` lấy). `File.WriteAllText` ghi đè trực tiếp file đích.
-- **Vị trí**: `TqkLibrary.Data.Json/SaveJsonData.cs:95-111` (ghi ở dòng 99).
-- **Vì sao**: hai lần ghi đồng thời gây `IOException`; app chết giữa chừng để lại file JSON hỏng/cụt. Nên khoá + ghi file tạm rồi `File.Replace`/`Move`.
-- **Ngày ghi**: 2026-11-30
-
 ### [Vừa] Vòng đọc dòng dùng `< Rows.EndRow` nên bỏ dòng cuối
 
 - **Vấn đề**: `EndRow` là chỉ số dòng cuối (bao gồm) nhưng vòng lặp dùng `i < excelWorksheet.Rows.EndRow`. Riêng `_AppendNewDatasAsync` lại dùng `<=`.
