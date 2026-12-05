@@ -18,6 +18,7 @@ namespace TqkLibrary.Data.Json
 
 
         const string _backup = "Backup ";
+        const string _backupTimeFormat = "yyyy-MM-dd HH-mm-ss.ffffff";
         public SaveJsonDataAutoBackup(string SavePath, string backupDir, JsonSerializerSettings? jsonSerializerSettings = null)
             : base(SavePath, jsonSerializerSettings)
         {
@@ -33,8 +34,8 @@ namespace TqkLibrary.Data.Json
                     fileInfo.Name.Length > _backup.Length + fileInfo.Extension.Length &&
                     DateTime.TryParseExact(
                         fileInfo.Name.Substring(_backup.Length, fileInfo.Name.Length - fileInfo.Extension.Length - _backup.Length),
-                        "yyyy-MM-dd HH-mm-ss.ffffff",
-                        CultureInfo.CurrentCulture,
+                        _backupTimeFormat,
+                        CultureInfo.InvariantCulture,//file names are machine-read: never depend on the user culture/calendar
                         DateTimeStyles.None,
                         out DateTime result
                     ))
@@ -61,7 +62,7 @@ namespace TqkLibrary.Data.Json
                 try
                 {
                     File.WriteAllText(
-                        Path.Combine(BackupDir, $"{_backup}{current:yyyy-MM-dd HH-mm-ss.ffffff}.json"),
+                        Path.Combine(BackupDir, _backup + current.ToString(_backupTimeFormat, CultureInfo.InvariantCulture) + ".json"),
                         JsonConvert.SerializeObject(Data, Formatting.Indented, _jsonSerializerSettings)
                         );
                     LastTimeBackup = current;
