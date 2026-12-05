@@ -157,7 +157,22 @@ namespace TqkLibrary.Data.Excel
         {
             FileInfo fileInfo = new FileInfo(_filePath);
             using ExcelPackage package = fileInfo.Exists ? new ExcelPackage(_filePath) : new ExcelPackage();
-            ExcelWorksheet excelWorksheet = fileInfo.Exists ? sheetIndexAttribute.GetSheet(package.Workbook.Worksheets) : package.Workbook.Worksheets.Add(typeof(T).Name);
+            if (!fileInfo.Exists)
+            {
+                //create the sheet where SheetIndexAttribute will look for it on later reads/writes
+                ExcelWorksheets worksheets = package.Workbook.Worksheets;
+                if (sheetIndexAttribute.Name is not null)
+                {
+                    worksheets.Add(sheetIndexAttribute.Name);
+                }
+                else
+                {
+                    int index = sheetIndexAttribute.Index!.Value;
+                    while (worksheets.Count <= index)
+                        worksheets.Add(worksheets.Count == index ? typeof(T).Name : $"Sheet{worksheets.Count + 1}");
+                }
+            }
+            ExcelWorksheet excelWorksheet = sheetIndexAttribute.GetSheet(package.Workbook.Worksheets);
             PropertyInfo[] propertyInfos = typeof(T).GetProperties();
             ColAttribute[] colAttributes = propertyInfos
                 .Select(x => x.GetCustomAttribute<ColAttribute>())

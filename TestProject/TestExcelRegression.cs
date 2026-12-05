@@ -118,5 +118,16 @@ namespace TestProject
             Assert.That(second.Cells["A2"].Value?.ToString(), Is.EqualTo("y"));
             Assert.That(second.Cells["A3"].Value, Is.Null);
         }
+
+        [Test]
+        public async Task AppendNewDatasAsync_NewFile_UsesSheetIndexAttributeName()
+        {
+            var service = new BaseExcelService(_path) { RunInLongRunningTask = false };
+
+            await service.AppendNewDataAsync(new NamedSheetData { Value = "v" });
+            var datas = await service.GetDatasAsync<NamedSheetData>();
+
+            Assert.That(datas.Select(x => x.Value), Is.EqualTo(new[] { "v" }));
+        }
     }
 }
