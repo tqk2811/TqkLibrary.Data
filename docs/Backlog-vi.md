@@ -16,13 +16,6 @@ Việc còn treo / nên làm. Mục `[Cao]` xếp đầu. Xử lý xong thì xo�
 - **Vì sao**: app không có license thương mại vẫn bị khai báo Commercial (vấn đề tuân thủ license); nên để app tự đặt.
 - **Ngày ghi**: 2026-11-30
 
-### [Thấp] `SaveJsonData.SaveAsync` bỏ qua `CancellationToken`
-
-- **Vấn đề**: tham số `cancellationToken` không được dùng; `TaskCompletionSource` tạo không có `RunContinuationsAsynchronously` nên continuation chạy trên thread timer.
-- **Vị trí**: `TqkLibrary.Data.Json/SaveJsonData.cs:126-144`.
-- **Vì sao**: người gọi không huỷ được lúc chờ lưu.
-- **Ngày ghi**: 2026-11-30
-
 ### [Thấp] `GetDatasAsync` không truyền `CancellationToken` vào phần đọc
 
 - **Vấn đề**: token chỉ dùng cho `LockAsync`, `_GetDatas<T>` không nhận token.

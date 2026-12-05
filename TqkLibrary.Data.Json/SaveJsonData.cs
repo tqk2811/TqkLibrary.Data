@@ -141,7 +141,7 @@ namespace TqkLibrary.Data.Json
         /// <returns></returns>
         public virtual async Task SaveAsync(CancellationToken cancellationToken = default)
         {
-            TaskCompletionSource<T> result = new TaskCompletionSource<T>();
+            TaskCompletionSource<T> result = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);//do not run the caller continuation on the timer thread
             Action<T> onSaved = (o) => result.TrySetResult(o);
             Action<Exception> onError = (e) => result.TrySetException(e);
             using var register = cancellationToken.Register(() => result.TrySetCanceled());
