@@ -24,7 +24,10 @@ namespace TqkLibrary.Data.Cache
             get
             {
                 ClearTimeout();
-                return _dict.Keys.ToArray();
+                lock (_dict)
+                {
+                    return _dict.Keys.ToArray();
+                }
             }
         }
         public IReadOnlyList<TValue> Values
@@ -32,7 +35,10 @@ namespace TqkLibrary.Data.Cache
             get
             {
                 ClearTimeout();
-                return _dict.Values.Select(x => x.Value).ToArray();
+                lock (_dict)
+                {
+                    return _dict.Values.Select(x => x.Value).ToArray();
+                }
             }
         }
 

@@ -16,13 +16,6 @@ Việc còn treo / nên làm. Mục `[Cao]` xếp đầu. Xử lý xong thì xo�
 - **Vì sao**: dòng dữ liệu cuối không được đọc. Khi sửa nên xem lại có nên dùng `Dimension` thay cho `Rows` để giới hạn vùng thật có dữ liệu.
 - **Ngày ghi**: 2026-11-30
 
-### [Vừa] `RamCache.Keys`/`Values` đọc `Dictionary` ngoài lock
-
-- **Vấn đề**: getter `Keys`/`Values` gọi `ClearTimeout()` (có lock) rồi `_dict.Keys.ToArray()` / `_dict.Values...` ngoài lock, trong khi `Add` ghi trong lock.
-- **Vị trí**: `TqkLibrary.Data.Cache/RamCache.cs:22-36`.
-- **Vì sao**: đọc song song với `Add` từ thread khác có thể ném `InvalidOperationException` hoặc hỏng trạng thái `Dictionary`.
-- **Ngày ghi**: 2026-11-30
-
 ### [Vừa] Static ctor ép `ExcelPackage.LicenseContext = Commercial` cho toàn process
 
 - **Vấn đề**: thư viện tự đặt license EPPlus là Commercial trong static ctor của `BaseExcelService`, ghi đè lựa chọn của app dùng thư viện.
