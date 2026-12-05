@@ -435,7 +435,7 @@ namespace TqkLibrary.Data.Excel
                             }
                             else
                             {
-                                pInstance = (IDictionary<string, string>)pInstance;
+                                dictionary = (IDictionary<string, string>)pInstance;
                             }
                         }
                         if (dictionary is null)

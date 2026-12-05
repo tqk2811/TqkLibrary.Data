@@ -9,13 +9,6 @@ Việc còn treo / nên làm. Mục `[Cao]` xếp đầu. Xử lý xong thì xo�
 - **Vì sao**: hai lần ghi đồng thời gây `IOException`; app chết giữa chừng để lại file JSON hỏng/cụt. Nên khoá + ghi file tạm rồi `File.Replace`/`Move`.
 - **Ngày ghi**: 2026-11-30
 
-### [Vừa] `_ReadRow`: property dictionary có sẵn không nhận dữ liệu `ColRange`
-
-- **Vấn đề**: nhánh property đã có giá trị và không phải `ICollection<string>` gán `pInstance = (IDictionary<string, string>)pInstance;` thay vì `dictionary = ...`. Sau đó `dictionary` null nên tạo dictionary cục bộ mới, dữ liệu đọc được không vào property.
-- **Vị trí**: `TqkLibrary.Data.Excel/BaseExcelService.cs:436-442`.
-- **Vì sao**: model khởi tạo sẵn `Dictionary<string,string>` cho cột `ColRange` luôn đọc ra rỗng.
-- **Ngày ghi**: 2026-11-30
-
 ### [Vừa] Vòng đọc dòng dùng `< Rows.EndRow` nên bỏ dòng cuối
 
 - **Vấn đề**: `EndRow` là chỉ số dòng cuối (bao gồm) nhưng vòng lặp dùng `i < excelWorksheet.Rows.EndRow`. Riêng `_AppendNewDatasAsync` lại dùng `<=`.
