@@ -2,13 +2,6 @@
 
 Việc còn treo / nên làm. Mục `[Cao]` xếp đầu. Xử lý xong thì xoá mục trong cùng commit với bản sửa.
 
-### [Cao] `SaveJsonData.Dispose()` bỏ mất lần lưu đang chờ
-
-- **Vấn đề**: `TriggerSave()` chỉ khởi động lại timer (debounce 500 ms). `Dispose(bool)` chỉ `_timer.Dispose()`, không flush, nên thay đổi gọi `TriggerSave()` ngay trước khi dispose (vd lúc đóng app) không bao giờ được ghi. Finalizer cũng gọi `_timer.Dispose()` trên object managed.
-- **Vị trí**: `TqkLibrary.Data.Json/SaveJsonData.cs:70-85`, `:116-120`.
-- **Vì sao**: mất dữ liệu người dùng. Nên ghi nhận cờ "có lưu chờ" và `ForceSave()` khi `disposing`.
-- **Ngày ghi**: 2026-11-30
-
 ### [Vừa] `SaveJsonData.ForceSave()` không đồng bộ và ghi file không nguyên tử
 
 - **Vấn đề**: `ForceSave()` chạy trên thread timer và có thể chạy song song với lời gọi `ForceSave()` từ người dùng; không lấy `_lock` (chỉ `Load` lấy). `File.WriteAllText` ghi đè trực tiếp file đích.

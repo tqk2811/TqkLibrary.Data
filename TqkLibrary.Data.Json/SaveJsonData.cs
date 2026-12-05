@@ -24,6 +24,7 @@ namespace TqkLibrary.Data.Json
         private readonly System.Timers.Timer _timer;
         protected readonly JsonSerializerSettings? _jsonSerializerSettings;
         private T? _data;
+        private bool _disposed;
 
         public bool TrySaveOnError { get; set; } = true;
         /// <summary>
@@ -64,13 +65,7 @@ namespace TqkLibrary.Data.Json
             _timer.Elapsed += Timer_Elapsed;
             _timer.AutoReset = false;
         }
-        /// <summary>
-        /// 
-        /// </summary>
-        ~SaveJsonData()
-        {
-            Dispose(false);
-        }
+        //No finalizer: the class holds no unmanaged resource, and touching the managed timer from a finalizer is unsafe.
         /// <summary>
         /// 
         /// </summary>
@@ -81,7 +76,17 @@ namespace TqkLibrary.Data.Json
         }
         protected virtual void Dispose(bool disposing)
         {
+            if (!disposing) return;//no unmanaged resource: nothing to do from finalizer
+            if (_disposed) return;
+            _disposed = true;
+
+            bool hasPendingSave = _timer.Enabled;
+            _timer.Stop();
             _timer.Dispose();
+            if (hasPendingSave && _data is not null)
+            {
+                ForceSave();//report failure through OnSaveError, never throw from Dispose
+            }
         }
 
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
@@ -102,7 +107,7 @@ namespace TqkLibrary.Data.Json
             catch (Exception ex)
             {
                 OnSaveError?.Invoke(ex);
-                if (TrySaveOnError)
+                if (TrySaveOnError && !_disposed)
                 {
                     _timer.Stop();
                     _timer.Start();
