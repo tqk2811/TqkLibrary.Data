@@ -100,5 +100,23 @@ namespace TestProject
             Assert.That(datas[0].Cells["A"], Is.EqualTo("a1"));
             Assert.That(datas[0].Cells["B"], Is.EqualTo("b1"));
         }
+
+        [Test]
+        public async Task AppendNewDatasAsync_TracksEmptyRowPerSheet()
+        {
+            CreateWorkbook(
+                ("First", new[] { new[] { "1" }, new[] { "2" }, new[] { "3" } }),
+                ("Second", new[] { new[] { "x" } }));
+            var service = new BaseExcelService(_path) { RunInLongRunningTask = false };
+
+            await service.AppendNewDataAsync(new FirstSheetData { Value = "4" });
+            await service.AppendNewDataAsync(new SecondSheetData { Value = "y" });
+
+            using ExcelPackage package = new ExcelPackage(new FileInfo(_path));
+            ExcelWorksheet second = package.Workbook.Worksheets["Second"];
+            Assert.That(second.Cells["A1"].Value?.ToString(), Is.EqualTo("x"));
+            Assert.That(second.Cells["A2"].Value?.ToString(), Is.EqualTo("y"));
+            Assert.That(second.Cells["A3"].Value, Is.Null);
+        }
     }
 }

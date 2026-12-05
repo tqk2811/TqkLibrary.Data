@@ -137,7 +137,7 @@ namespace TqkLibrary.Data.Excel
                 package.Save();
         }
 
-        public void ResetLastInsertEmptyRow() => lastEmptyRow = null;
+        public void ResetLastInsertEmptyRow() => _lastEmptyRows.Clear();
         public virtual Task AppendNewDataAsync<T>(T data, CancellationToken cancellationToken = default) where T : BaseData
             => AppendNewDatasAsync<T>(Enumerable.Repeat(data, 1), cancellationToken);
         public virtual async Task AppendNewDatasAsync<T>(IEnumerable<T> datas, CancellationToken cancellationToken = default) where T : BaseData
@@ -149,7 +149,10 @@ namespace TqkLibrary.Data.Excel
 
             await _RunInTask(() => _AppendNewDatasAsync(sheetIndexAttribute, datas, cancellationToken));
         }
-        int? lastEmptyRow = null;
+        //last empty row found by append, tracked per sheet so appending to another sheet does not start from a foreign row
+        readonly Dictionary<string, int> _lastEmptyRows = new Dictionary<string, int>();
+        static string _GetSheetKey(SheetIndexAttribute sheetIndexAttribute)
+            => sheetIndexAttribute.Name is not null ? $"name:{sheetIndexAttribute.Name}" : $"index:{sheetIndexAttribute.Index}";
         protected virtual void _AppendNewDatasAsync<T>(SheetIndexAttribute sheetIndexAttribute, IEnumerable<T> datas, CancellationToken cancellationToken = default) where T : BaseData
         {
             FileInfo fileInfo = new FileInfo(_filePath);
@@ -181,17 +184,17 @@ namespace TqkLibrary.Data.Excel
                 return isEmptyRow;
             }
 
-            if (!lastEmptyRow.HasValue)
-            {
-                lastEmptyRow = excelWorksheet.Rows.StartRow + sheetIndexAttribute.StartRowOffset;
-            }
+            string sheetKey = _GetSheetKey(sheetIndexAttribute);
+            int lastEmptyRow = _lastEmptyRows.TryGetValue(sheetKey, out int savedRow)
+                ? savedRow
+                : excelWorksheet.Rows.StartRow + sheetIndexAttribute.StartRowOffset;
 
 
             bool isNeedSaved = false;
             foreach (var data in datas)
             {
                 //find empty row
-                for (int row = lastEmptyRow.Value; row <= excelWorksheet.Rows.EndRow; row++)
+                for (int row = lastEmptyRow; row <= excelWorksheet.Rows.EndRow; row++)
                 {
                     if (CheckIsRowEmpty(row))
                     {
@@ -214,7 +217,7 @@ namespace TqkLibrary.Data.Excel
                         if (string.IsNullOrWhiteSpace(valueStr))
                             continue;
 
-                        excelWorksheet.Cells[$"{colAttribute.Col}{lastEmptyRow.Value}"].Value = valueStr;
+                        excelWorksheet.Cells[$"{colAttribute.Col}{lastEmptyRow}"].Value = valueStr;
                         isDataInserted = true;
                     }
                     ColRangeAttribute? colRangeAttribute = propertyInfo.GetCustomAttribute<ColRangeAttribute>();
@@ -254,7 +257,7 @@ namespace TqkLibrary.Data.Excel
                         var Liststrings = strings.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
                         for (int i = 0; i < Liststrings.Count && i < colRangeAttribute.Cols.Count(); i++)
                         {
-                            excelWorksheet.Cells[$"{colRangeAttribute.Cols.Skip(i).First()}{lastEmptyRow.Value}"].Value = Liststrings[i];
+                            excelWorksheet.Cells[$"{colRangeAttribute.Cols.Skip(i).First()}{lastEmptyRow}"].Value = Liststrings[i];
                             isDataInserted = true;
                         }
                     }
@@ -265,6 +268,7 @@ namespace TqkLibrary.Data.Excel
                     isNeedSaved = true;
                 }
             }
+            _lastEmptyRows[sheetKey] = lastEmptyRow;
             if (isNeedSaved)
             {
                 if (fileInfo.Exists)

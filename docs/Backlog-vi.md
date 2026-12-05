@@ -16,13 +16,6 @@ Việc còn treo / nên làm. Mục `[Cao]` xếp đầu. Xử lý xong thì xo�
 - **Vì sao**: dòng dữ liệu cuối không được đọc. Khi sửa nên xem lại có nên dùng `Dimension` thay cho `Rows` để giới hạn vùng thật có dữ liệu.
 - **Ngày ghi**: 2026-11-30
 
-### [Vừa] `lastEmptyRow` dùng chung cho mọi kiểu/sheet
-
-- **Vấn đề**: `lastEmptyRow` là một field của service, không theo `typeof(T)` hay sheet. Append kiểu A rồi kiểu B (sheet khác) sẽ bắt đầu dò từ dòng của sheet A.
-- **Vị trí**: `TqkLibrary.Data.Excel/BaseExcelService.cs:140`, `:152`, `:184-187`.
-- **Vì sao**: ghi đè/nhảy dòng sai ở sheet thứ hai. Nên lưu theo `Dictionary<Type,int>` như `ExcelServiceReadLine`.
-- **Ngày ghi**: 2026-11-30
-
 ### [Vừa] `RamCache.Keys`/`Values` đọc `Dictionary` ngoài lock
 
 - **Vấn đề**: getter `Keys`/`Values` gọi `ClearTimeout()` (có lock) rồi `_dict.Keys.ToArray()` / `_dict.Values...` ngoài lock, trong khi `Add` ghi trong lock.
